@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Curriculumscan — Onderwijsvisie</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+  :root {
+    --hhs-green:  #9EA700;
+    --hhs-grey:   #223343;
+    --hhs-cyan:   #00B2CD;
+    --hhs-red:    #CA433C;
+    --hhs-yellow: #FFBA00;
+    --hhs-grey2:  #3B4559;
+    --hhs-grey3:  #4E5B73;
+
+    --ink:       #223343;
+    --ink-light: #3B4559;
+    --cream:     #F5F5F0;
+    --warm:      #DDE2D8;
+    --accent:    #9EA700;
+    --accent2:   #00B2CD;
+    --accent3:   #FFBA00;
+
+    --phase0: #CCCCCA;
+    --phase1: #F5D87A;
+    --phase2: #FFBA00;
+    --phase3: #B8C800;
+    --phase4: #7A8200;
+
+    --r: 3px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: var(--cream);
+    color: var(--ink);
+    min-height: 100vh;
+  }
+
+  /* ---- HEADER ---- */
+  header {
+    background: var(--hhs-grey);
+    color: white;
+    padding: 0;
+    display: flex;
+    align-items: stretch;
+    position: relative;
+  }
+  .header-green-bar {
+    width: 10px;
+    background: var(--hhs-green);
+    flex-shrink: 0;
+  }
+  .header-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 32px 18px 24px;
+    flex: 1;
+    gap: 16px;
+  }
+  .header-left { display: flex; flex-direction: column; gap: 2px; }
+  .header-logo {
+    font-family: Arial Black, Arial, sans-serif;
+    font-size: 1.15rem;
+    font-weight: 900;
+    letter-spacing: -.01em;
+    color: white;
+    line-height: 1.1;
+    text-transform: uppercase;
+  }
+  .header-logo span { color: var(--hhs-green); }
+  .header-subtitle {
+    font-size: .72rem;
+    opacity: .65;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+  .header-payoff {
+    font-size: .68rem;
+    color: var(--hhs-green);
+    font-style: italic;
+    letter-spacing: .02em;
+    opacity: .85;
+  }
+  .btn-home {
+    background: rgba(255,255,255,.1);
+    border: 1.5px solid rgba(255,255,255,.25);
+    color: white;
+    border-radius: var(--r);
+    padding: 7px 16px;
+    font-family: Arial, sans-serif;
+    font-size: .8rem;
+    cursor: pointer;
+    transition: all .18s;
+    white-space: nowrap;
+    display: none;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn-home.visible { display: flex; }
+  .btn-home:hover { background: rgba(255,255,255,.2); border-color: var(--hhs-green); }
+
+  /* ---- PROGRESS BAR ---- */
+  #progress-bar-wrap {
+    background: var(--hhs-grey2);
+    height: 5px;
+  }
+  #progress-bar {
+    height: 5px;
+    background: var(--hhs-green);
+    transition: width .4s ease;
+    width: 0%;
+  }
+
+  /* ---- MAIN ---- */
+  main { max-width: 860px; margin: 0 auto; padding: 40px 24px 80px; }
+
+  /* ---- PHASE PILLS ---- */
+  .phase-legend {
+    display: flex; flex-wrap: wrap; gap: 8px;
+    margin-bottom: 32px;
+  }
+  .phase-pill {
+    font-size: .72rem;
+    font-weight: 500;
+    padding: 4px 10px;
+    border-radius: 20px;
+    letter-spacing: .03em;
+  }
+  .p0 { background: var(--phase0); color: #444; }
+  .p1 { background: var(--phase1); color: #5a3800; }
+  .p2 { background: var(--phase2); color: #4a3000; }
+  .p3 { background: var(--phase3); color: #2a3400; }
+  .p4 { background: var(--phase4); color: #fff; }
+
+  /* ---- THEME TAB BAR ---- */
+  #theme-tabbar {
+    display: none;
+    background: var(--hhs-grey);
+    overflow-x: auto;
+    white-space: nowrap;
+    padding: 0 24px;
+    scrollbar-width: none;
+  }
+  #theme-tabbar::-webkit-scrollbar { display: none; }
+  #theme-tabbar.visible { display: block; }
+  .theme-tab {
+    display: inline-block;
+    padding: 11px 14px 9px;
+    font-size: .75rem;
+    font-family: Arial, sans-serif;
+    cursor: pointer;
+    color: rgba(255,255,255,.55);
+    border-bottom: 3px solid transparent;
+    margin-right: 2px;
+    transition: all .18s;
+    vertical-align: bottom;
+  }
+  .theme-tab:hover { color: rgba(255,255,255,.85); }
+  .theme-tab.active { color: white; border-bottom-color: var(--hhs-green); font-weight: 700; }
+  .theme-tab .tab-dot {
+    display: inline-block;
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    margin-left: 5px;
+    vertical-align: middle;
+    background: rgba(255,255,255,.2);
+  }
+  .theme-tab .tab-dot.done { background: var(--hhs-green); }
+  .theme-tab .tab-dot.partial { background: var(--hhs-yellow); }
+
+  /* ---- SCREEN MANAGEMENT ---- */
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* ---- WELCOME ---- */
+  #screen-welcome h2 {
+    font-family: Arial Black, Arial, sans-serif;
+    font-size: 1.9rem;
+    font-weight: 900;
+    line-height: 1.2;
+    margin-bottom: 16px;
+    color: var(--hhs-grey);
+  }
+  #screen-welcome p {
+    font-size: .97rem;
+    line-height: 1.7;
+    color: var(--ink-light);
+    max-width: 620px;
+    margin-bottom: 12px;
+  }
+  .steps-list {
+    margin: 24px 0 32px;
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  .step-item { display: flex; align-items: flex-start; gap: 14px; }
+  .step-num {
+    width: 26px; height: 26px; border-radius: 0;
+    background: var(--hhs-green);
+    color: white;
+    font-size: .75rem; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; margin-top: 2px;
+  }
+  .step-item p { font-size: .9rem; color: var(--ink-light); line-height: 1.55; }
+
+  /* ---- BUTTONS ---- */
+  .btn {
+    padding: 11px 26px;
+    border-radius: var(--r);
+    font-family: Arial, sans-serif;
+    font-size: .92rem;
+    font-weight: 700;
+    cursor: pointer;
+    border: none;
+    transition: all .18s;
+    letter-spacing: .01em;
+  }
+  .btn-primary { background: var(--hhs-grey); color: white; }
+  .btn-primary:hover { background: var(--hhs-green); color: var(--hhs-grey); }
+  .btn-secondary { background: white; color: var(--ink); border: 1.5px solid var(--warm); font-weight: 400; }
+  .btn-secondary:hover { border-color: var(--hhs-grey); }
+  .btn-accent { background: var(--hhs-green); color: var(--hhs-grey); }
+  .btn-accent:hover { background: #7A8200; color: white; }
+  .btn-row { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 28px; }
+
+  /* ---- INDIVIDUAL SCORING ---- */
+  .theme-header { display: flex; align-items: baseline; gap: 12px; margin-bottom: 6px; }
+  .theme-tag {
+    font-size: .7rem; font-weight: 700;
+    letter-spacing: .1em; text-transform: uppercase;
+    color: var(--hhs-green);
+    background: var(--hhs-grey);
+    padding: 3px 8px;
+  }
+  #screen-individual h2, #screen-consensus h2, #screen-results h2 {
+    font-family: Arial Black, Arial, sans-serif;
+    font-size: 1.5rem;
+    font-weight: 900;
+    margin-bottom: 20px;
+    color: var(--hhs-grey);
+    line-height: 1.2;
+  }
+  #screen-results h2 { font-size: 1.7rem; }
+  .participant-tab-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 24px; }
+  .ptab {
+    padding: 6px 16px;
+    border-radius: 0;
+    font-size: .83rem;
+    cursor: pointer;
+    border: 1.5px solid var(--warm);
+    background: white;
+    color: var(--ink-light);
+    font-family: Arial, sans-serif;
+    transition: all .2s;
+  }
+  .ptab.active { background: var(--hhs-grey); color: white; border-color: var(--hhs-grey); }
+  .ptab:hover:not(.active) { border-color: var(--hhs-green); color: var(--hhs-green); }
+
+  .question-card {
+    background: white;
+    border-radius: 0;
+    padding: 20px 22px;
+    margin-bottom: 12px;
+    border-left: 4px solid var(--warm);
+    border-top: 1px solid var(--warm);
+    border-right: 1px solid var(--warm);
+    border-bottom: 1px solid var(--warm);
+    transition: border-left-color .2s;
+  }
+  .question-card:hover { border-left-color: var(--hhs-green); }
+  .question-text {
+    font-size: .95rem; line-height: 1.6;
+    margin-bottom: 14px; color: var(--ink);
+  }
+  .phase-options { display: flex; gap: 5px; flex-wrap: wrap; }
+  .phase-btn {
+    flex: 1; min-width: 95px;
+    padding: 8px 6px;
+    border-radius: 0;
+    border: 1.5px solid transparent;
+    font-family: Arial, sans-serif;
+    font-size: .73rem;
+    cursor: pointer;
+    text-align: center;
+    line-height: 1.35;
+    transition: all .15s;
+    background: var(--warm);
+    color: var(--ink-light);
+  }
+  .phase-btn .phase-label { font-weight: 700; display: block; margin-bottom: 3px; font-size: .68rem; letter-spacing: .05em; text-transform: uppercase; }
+  .phase-btn .phase-desc { font-size: .69rem; opacity: .8; }
+  .phase-btn.selected-0 { background: var(--phase0); border-color: #888; color: #333; }
+  .phase-btn.selected-1 { background: var(--phase1); border-color: #c0960a; color: #5a3800; }
+  .phase-btn.selected-2 { background: var(--phase2); border-color: #c08800; color: #4a3000; }
+  .phase-btn.selected-3 { background: var(--phase3); border-color: #7A9000; color: #2a3400; }
+  .phase-btn.selected-4 { background: var(--phase4); border-color: #505800; color: #fff; }
+  .phase-btn:hover { opacity: .85; }
+
+  /* ---- CONSENSUS ---- */
+  #screen-consensus .sub, #screen-results .sub {
+    font-size: .9rem; color: var(--ink-light);
+    margin-bottom: 28px; line-height: 1.6;
+    max-width: 620px;
+    margin-top: -10px;
+  }
+  .consensus-card {
+    background: white;
+    border-radius: 0;
+    padding: 20px 22px;
+    margin-bottom: 12px;
+    border-left: 4px solid var(--hhs-cyan);
+    border-top: 1px solid var(--warm);
+    border-right: 1px solid var(--warm);
+    border-bottom: 1px solid var(--warm);
+  }
+  .consensus-card .question-text { margin-bottom: 14px; }
+  .individual-scores { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+  .ind-score-chip {
+    padding: 4px 11px;
+    border-radius: 0;
+    font-size: .76rem;
+    font-weight: 700;
+  }
+  .consensus-label {
+    font-size: .72rem; font-weight: 700;
+    letter-spacing: .06em; text-transform: uppercase;
+    color: var(--ink-light);
+    margin-bottom: 8px;
+  }
+
+  /* ---- RESULTS ---- */
+  #results-content {}
+  .chart-wrap {
+    background: white;
+    border-radius: 0;
+    padding: 32px;
+    border: 1px solid var(--warm);
+    border-top: 4px solid var(--hhs-green);
+    margin-bottom: 24px;
+    display: flex; justify-content: center;
+  }
+  #radar-chart { max-width: 480px; width: 100%; }
+  .results-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 16px; margin-bottom: 24px;
+  }
+  @media (max-width: 600px) { .results-grid { grid-template-columns: 1fr; } }
+  .result-card {
+    background: white;
+    border-radius: 0;
+    padding: 20px 22px;
+    border: 1px solid var(--warm);
+    border-top: 4px solid var(--hhs-grey);
+  }
+  .result-card h3 {
+    font-family: Arial Black, Arial, sans-serif;
+    font-size: .9rem; font-weight: 900;
+    margin-bottom: 14px;
+    color: var(--hhs-grey);
+    text-transform: uppercase;
+    letter-spacing: .04em;
+  }
+  .result-theme-row { display: flex; align-items: center; gap: 10px; margin-bottom: 9px; }
+  .result-theme-name { font-size: .83rem; flex: 1; }
+  .result-bar-wrap { width: 80px; height: 5px; background: var(--warm); border-radius: 0; }
+  .result-bar { height: 5px; border-radius: 0; }
+  .result-score { font-size: .8rem; font-weight: 700; min-width: 24px; text-align: right; }
+
+  .attention-card {
+    background: #FFF9F0;
+    border-left: 4px solid var(--hhs-yellow);
+    border-top: 1px solid #EEE;
+    border-right: 1px solid #EEE;
+    border-bottom: 1px solid #EEE;
+    padding: 20px 22px;
+    margin-bottom: 14px;
+  }
+  .attention-card h3 {
+    font-family: Arial Black, Arial, sans-serif;
+    font-size: .88rem; font-weight: 900;
+    text-transform: uppercase; letter-spacing: .04em;
+    color: #8A6000;
+    margin-bottom: 10px;
+  }
+  .strength-card {
+    background: #F6F8E8;
+    border-left: 4px solid var(--hhs-green);
+    border-top: 1px solid #EEE;
+    border-right: 1px solid #EEE;
+    border-bottom: 1px solid #EEE;
+    padding: 20px 22px;
+    margin-bottom: 14px;
+  }
+  .strength-card h3 {
+    font-family: Arial Black, Arial, sans-serif;
+    font-size: .88rem; font-weight: 900;
+    text-transform: uppercase; letter-spacing: .04em;
+    color: var(--hhs-green);
+    margin-bottom: 10px;
+  }
+  .insight-item { font-size: .88rem; line-height: 1.55; color: var(--ink-light); margin-bottom: 8px; }
+  .insight-item strong { color: var(--ink); }
+
+  /* Theme score detail */
+  .theme-detail {
+    background: white;
+    border-radius: 0;
+    border: 1px solid var(--warm);
+    margin-bottom: 8px;
+    overflow: hidden;
+  }
+  .theme-detail-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 13px 18px;
+    cursor: pointer;
+    user-select: none;
+    transition: background .15s;
+    border-left: 4px solid transparent;
+  }
+  .theme-detail-header:hover { background: var(--warm); border-left-color: var(--hhs-green); }
+  .theme-detail-header h4 { font-size: .9rem; font-weight: 700; }
+  .theme-detail-body { display: none; padding: 0 18px 16px; border-top: 1px solid var(--warm); }
+  .theme-detail-body.open { display: block; }
+  .q-score-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--warm); }
+  .q-score-row:last-child { border-bottom: none; }
+  .q-text { font-size: .82rem; flex: 1; color: var(--ink-light); line-height: 1.4; }
+  .q-phase-badge { padding: 3px 10px; font-size: .7rem; font-weight: 700; white-space: nowrap; }
+
+  /* Page indicator */
+  .page-indicator {
+    font-size: .76rem;
+    color: var(--ink-light);
+    margin-bottom: 18px;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+  }
+
+  /* Phase legend pills */
+  .phase-legend { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 28px; }
+  .phase-pill {
+    font-size: .7rem; font-weight: 700;
+    padding: 4px 10px;
+    letter-spacing: .04em;
+  }
+  .p0 { background: var(--phase0); color: #444; }
+  .p1 { background: var(--phase1); color: #5a3800; }
+  .p2 { background: var(--phase2); color: #4a3000; }
+  .p3 { background: var(--phase3); color: #2a3400; }
+  .p4 { background: var(--phase4); color: #fff; }
+
+  /* Print / export */
+  @media print {
+    header, #progress-bar-wrap, #theme-tabbar, .btn-row, .btn-home { display: none !important; }
+    main { padding: 16px; }
+    .screen { display: none !important; }
+    #screen-results { display: block !important; }
+    .theme-detail-body { display: block !important; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-green-bar"></div>
+  <div class="header-inner">
+    <div class="header-left">
+      <div class="header-logo">De Haagse <span>Hogeschool</span></div>
+      <div class="header-subtitle">Curriculumscan — Onderwijsvisie</div>
+      <div class="header-payoff">Let's change. You. Us. The World.</div>
+    </div>
+    <button class="btn-home" id="btn-home" onclick="goHome()">
+      &#8592; Beginpagina
+    </button>
+  </div>
+</header>
+<div id="progress-bar-wrap"><div id="progress-bar"></div></div>
+<div id="theme-tabbar"></div>
+
+<main>
+
+<!-- ========== WELCOME ========== -->
+<section class="screen active" id="screen-welcome">
+  <h2>Hoe staat onze opleiding<br>ervoor?</h2>
+  <p>Met deze scan voeren jullie een gestructureerd gesprek over negen thema's uit de onderwijsvisie. Per thema positioneer je de opleiding op een vijfpuntschaal — van <em>nulfase</em> tot <em>borgingsfase</em>.</p>
+
+  <p>De scan werkt zowel individueel als met het hele team tegelijk. Vul je hem als groep in, dan is het heel normaal om van mening te verschillen over waar de opleiding staat. Juist die discussie hoort bij het proces — ze maakt zichtbaar waar de beelden uiteenlopen en waarom. Het is wel de bedoeling om per vraag samen tot één antwoord te komen.</p>
+
+  <p>Het resultaat is een gedeeld beeld: waar liggen sterke punten, wat vraagt speciale aandacht, en waar kan op worden voortgebouwd.</p>
+
+  <div class="steps-list">
+    <div class="step-item">
+      <div class="step-num">1</div>
+      <p><strong>Scoren per thema</strong> — Kies per vraag de fase die het beste beschrijft waar de opleiding nu staat. De omschrijving bij elke fase helpt jullie om te bepalen wat het meest van toepassing is.</p>
+    </div>
+    <div class="step-item">
+      <div class="step-num">2</div>
+      <p><strong>Bespreek de scores</strong> — Zijn jullie het niet eens? Bespreek waarom. Het gesprek over de score levert vaak de meeste inzichten op. Kom uiteindelijk samen tot één score per vraag.</p>
+    </div>
+    <div class="step-item">
+      <div class="step-num">3</div>
+      <p><strong>Bekijk de resultaten</strong> — Een spinnenwebgrafiek laat zien hoe de opleiding er als geheel voor staat. Sterke thema's en aandachtspunten worden uitgelicht.</p>
+    </div>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn btn-primary" onclick="startScan()">Scan starten →</button>
+  </div>
+</section>
+
+<!-- ========== INDIVIDUAL SCORING ========== -->
+<section class="screen" id="screen-individual">
+  <div class="page-indicator" id="ind-page-indicator"></div>
+  <div class="theme-header">
+    <span class="theme-tag" id="ind-theme-tag"></span>
+  </div>
+  <h2 id="ind-theme-title"></h2>
+
+  <div class="phase-legend">
+    <span class="phase-pill p0">0 · Nulfase</span>
+    <span class="phase-pill p1">1 · Awareness</span>
+    <span class="phase-pill p2">2 · Experimenteer</span>
+    <span class="phase-pill p3">3 · Implementatie</span>
+    <span class="phase-pill p4">4 · Borging</span>
+  </div>
+
+  <div class="participant-tab-row" id="participant-tabs"></div>
+  <div id="questions-container"></div>
+
+  <div class="btn-row">
+    <button class="btn btn-secondary" onclick="prevTheme()">← Vorige</button>
+    <button class="btn btn-primary" id="btn-next-theme" onclick="nextThemeOrConsensus()">Volgende thema →</button>
+  </div>
+</section>
+
+
+<!-- ========== RESULTS ========== -->
+<section class="screen" id="screen-results">
+  <h2>Resultaten</h2>
+  <p class="sub">Hieronder het overzicht van hoe jullie opleiding er op dit moment voor staat op de negen thema's van de onderwijsvisie.</p>
+
+  <div id="results-content">
+    <div class="chart-wrap">
+      <canvas id="radar-chart"></canvas>
+    </div>
+    <div id="scores-overview"></div>
+    <div id="insights-section"></div>
+    <div id="theme-details"></div>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn btn-accent" onclick="exportPDF()">↓ Exporteer als PDF</button>
+    <button class="btn btn-secondary" onclick="resetScan()">↺ Nieuwe scan</button>
+  </div>
+</section>
+
+</main>
+
+<script>
+// ===================== DATA =====================
+const THEMES = [
+  {
+    name: "1. Actief leren",
+    questions: [
+      { text: "Welk beeld hebben docenten bij 'actief leren' en in hoeverre is dat beeld gedeeld binnen het team?", phases: ["Er is geen gezamenlijke visie op actief leren.", "Team herkent het belang maar heeft geen richting.", "Eerste ideeën voor visie worden uitgeprobeerd.", "Er ligt een gedragen visie die wordt toegepast.", "Visie is vastgelegd en maakt deel uit van beleid."] },
+      { text: "Op welke manieren worden studenten uitgedaagd om zelf regie te nemen over hun leerproces?", phases: ["Docenten gebruiken nauwelijks activerende werkvormen.", "Enkele docenten tonen interesse maar passen het nog niet toe.", "Verschillende docenten proberen nieuwe werkvormen.", "Activerende didactiek is standaard in onderwijs.", "Activerend leren is vastgelegd in curriculum en afspraken."] },
+      { text: "Hoe leren docenten van elkaar als het gaat om activerende werkvormen en didactiek?", phases: ["Er is geen uitwisseling over activerend leren.", "Team bespreekt het onderwerp incidenteel.", "Kleine groepen delen ervaringen.", "Team ontwikkelt en leert structureel samen.", "Professionalisering is verankerd in jaarkalender en beleid."] },
+      { text: "Op welke manier is actief leren zichtbaar in het curriculum en de kwaliteitsafspraken van de opleiding?", phases: ["Er zijn geen afspraken of kwaliteitsindicatoren.", "Afspraken worden verkend maar niet toegepast.", "Eerste procesafspraken worden getest.", "Actief leren is opgenomen in curriculum en evaluaties.", "Borging is structureel onderdeel van kwaliteitscyclus."] },
+    ]
+  },
+  {
+    name: "2. Duurzaamheid en rechtvaardigheid",
+    questions: [
+      { text: "Welke plek heeft duurzaamheid en sociale rechtvaardigheid in de identiteit en ambities van de opleiding?", phases: ["Thema speelt geen rol in visie of beleid.", "Team erkent belang maar heeft geen richting.", "Eerste visiestappen worden ontwikkeld.", "Heldere visie wordt toegepast in onderwijs.", "Visie is geborgd en verbonden met organisatiedoelen."] },
+      { text: "Hoe concreet komen deze thema's terug in opdrachten, casuïstiek en leerlijnen?", phases: ["Geen aandacht in lessen of opdrachten.", "Thema wordt sporadisch genoemd.", "Docenten integreren losse voorbeelden.", "Thema is zichtbaar verweven in het curriculum.", "Thema is structureel opgenomen in leeruitkomsten."] },
+      { text: "In hoeverre worden studenten en externe partners actief betrokken bij vraagstukken rond duurzaamheid en rechtvaardigheid?", phases: ["Geen samenwerking rondom dit thema.", "Verkenning van mogelijke partners.", "Incidentele samenwerking of projecten.", "Structurele samenwerking met partners.", "Samenwerkingsprocessen zijn vastgelegd en geborgd."] },
+      { text: "Hoe wordt bewaakt dat dit thema niet incidenteel blijft maar structureel verankerd is in het onderwijs?", phases: ["Geen afspraken of monitoring.", "Mogelijke afspraken worden besproken.", "Eerste pilots met afspraken en meetbare doelen.", "Heldere afspraken worden uitgevoerd.", "Afspraken en monitoring zijn onderdeel van kwaliteitszorg."] },
+    ]
+  },
+  {
+    name: "3. Inclusiviteit",
+    questions: [
+      { text: "Hoe kijkt de opleiding naar haar verantwoordelijkheid als het gaat om kansengelijkheid en diversiteit?", phases: ["Inclusie speelt geen rol.", "Team ziet belang maar maakt geen keuzes.", "Eerste visiestappen worden getest.", "Visie wordt actief toegepast.", "Inclusie is onderdeel van beleid en kwaliteitszorg."] },
+      { text: "Welke concrete aanpassingen worden gedaan om onderwijs toegankelijk te maken voor alle studenten?", phases: ["Geen inclusieve aanpakken.", "Docenten tonen interesse.", "Verschillende docenten voeren eerste aanpassingen door.", "Inclusieve didactiek is de standaard.", "Toepassing is structureel vastgelegd."] },
+      { text: "Hoe spreekt het team elkaar aan op inclusief handelen en hoe wordt hierover geleerd?", phases: ["Geen scholing of overleg.", "Team verkent behoeften.", "Eerste trainingen of leercommunities.", "Doorlopende professionele ontwikkeling.", "Professionalisering is verankerd in teamontwikkeling."] },
+      { text: "In hoeverre is inclusiviteit als kwaliteitscriterium opgenomen in curriculumafspraken en evaluaties?", phases: ["Geen afspraken of indicatoren.", "Afspraken worden verkend.", "Pilots met nieuwe procedures.", "Afspraken worden breed gevolgd.", "Borging is onderdeel van kwaliteitsproces."] },
+    ]
+  },
+  {
+    name: "4. Internationalisering",
+    questions: [
+      { text: "Wat verstaat de opleiding onder internationalisering en welke ambitie hoort daarbij?", phases: ["Geen visie op internationalisering.", "Belang wordt erkend.", "Eerste visierichtingen worden getest.", "Visie wordt uitgevoerd.", "Visie is structureel geborgd."] },
+      { text: "Hoe worden studenten in het dagelijks onderwijs uitgedaagd om een internationale of interculturele blik te ontwikkelen?", phases: ["Geen internationale componenten.", "Losse voorbeelden door enkele docenten.", "Kleine pilotactiviteiten.", "IHE/Projecten zijn norm in onderwijs.", "Curriculum bevat structurele internationale leerlijnen."] },
+      { text: "Welke rol spelen internationale partners of internationalisation@home in het onderwijsprogramma?", phases: ["Geen internationale contacten.", "Mogelijkheden worden verkend.", "Incidentele samenwerking.", "Structurele internationale partnerschappen.", "Partnerschappen vastgelegd in afspraken en processen."] },
+      { text: "Hoe is internationalisering verankerd in het curriculum en het kwaliteitsbeleid van de opleiding?", phases: ["Geen formalisatie.", "Eerste plannen worden gemaakt.", "Procedurepilots.", "Duidelijke afspraken worden gevolgd.", "Onderdeel van kwaliteitszorg."] },
+    ]
+  },
+  {
+    name: "5. Toetsing",
+    questions: [
+      { text: "Wat is de gedeelde opvatting van het team over de relatie tussen leren en beoordelen?", phases: ["Geen gedeelde visie.", "Belang wordt erkend.", "Eerste visiestappen.", "Visie wordt toegepast.", "Visie is verankerd in beleid."] },
+      { text: "In hoeverre sluiten toetsvormen aan bij de leeruitkomsten en de didactische aanpak van de opleiding?", phases: ["Toetsen sluiten niet aan bij leeruitkomsten.", "Team verkent betere aansluitingen.", "Nieuwe toetsvormen worden getest.", "Toetsvormen sluiten structureel aan.", "Vastgelegd in toetsbeleid."] },
+      { text: "Hoe zorgt het team ervoor dat beoordelen eerlijk, consistent en transparant verloopt?", phases: ["Geen afstemming of calibratie.", "Behoefte wordt herkend.", "Eerste calibratiesessies.", "Calibratie vindt regelmatig plaats.", "Calibratie is verplicht en geborgd."] },
+      { text: "Op welke manier is de kwaliteit van toetsing geborgd in afspraken, beleid en evaluatiecycli?", phases: ["Geen toetskwaliteitssystemen.", "Mogelijkheden worden besproken.", "Eerste pilots met kwaliteitsborging.", "Kwaliteitszorg is actief in gebruik.", "Volledig geïntegreerd in kwaliteitscyclus."] },
+    ]
+  },
+  {
+    name: "6. AI en digitalisering",
+    questions: [
+      { text: "Hoe denkt de opleiding na over de kansen en risico's van AI en digitalisering voor onderwijs en beroepspraktijk?", phases: ["Geen aandacht voor AI/digitalisering.", "Belang wordt herkend.", "Team test eerste AI-tools.", "AI wordt verantwoord toegepast.", "AI-beleid is vastgelegd."] },
+      { text: "Op welke manier worden AI-tools en digitale middelen bewust ingezet als onderdeel van het leerproces?", phases: ["Geen gebruik van AI/digitale tools.", "Docenten oriënteren zich.", "Kleine pilots in onderwijs.", "Tools worden breed toegepast.", "Toepassing is onderdeel van curriculumafspraken."] },
+      { text: "Hoe houdt het team zijn kennis en vaardigheden op het gebied van AI en digitale didactiek actueel?", phases: ["Geen scholing of afspraken.", "Behoeften worden geïnventariseerd.", "Eerste trainingen worden gevolgd.", "Team ontwikkelt zich structureel.", "Permanente professionalisering is verankerd."] },
+      { text: "In hoeverre zijn afspraken over AI-gebruik en digitalisering verankerd in curriculum en beleid?", phases: ["Geen afspraken of richtlijnen.", "Afspraken worden verkend.", "Eerste conceptafspraken.", "Richtlijnen zijn breed ingevoerd.", "Vastgelegd in beleid en kwaliteitszorg."] },
+    ]
+  },
+  {
+    name: "7. Co-creatie met het werkveld",
+    questions: [
+      { text: "Wat is de visie van de opleiding op de rol van het werkveld bij de ontwikkeling van goed onderwijs?", phases: ["Geen visie op co-creatie.", "Belang wordt erkend.", "Eerste ideeën worden getest.", "Heldere visie wordt toegepast.", "Visie is geborgd in beleid."] },
+      { text: "Op welke manieren draagt het werkveld bij aan authentieke leerervaringen voor studenten?", phases: ["Geen samenwerking in onderwijs.", "Mogelijkheden worden verkend.", "Kleine projecten met werkveld.", "Structurele samenwerking in onderwijs.", "Verankerd in curriculum en afspraken."] },
+      { text: "Hoe evalueren opleiding en werkveld samen de kwaliteit en opbrengsten van de samenwerking?", phases: ["Geen gezamenlijke reflectie.", "Behoefte wordt herkend.", "Eerste evaluaties met partners.", "Regelmatige gezamenlijke evaluatie.", "Evaluatieprocessen zijn vastgelegd."] },
+      { text: "In hoeverre is co-creatie verankerd in curriculumontwikkeling en kwaliteitsprocessen?", phases: ["Geen afspraken.", "Mogelijke afspraken worden besproken.", "Eerste samenwerkingsafspraken getest.", "Heldere afspraken worden gevolgd.", "Co-creatie blijvend geborgd in processen."] },
+    ]
+  },
+  {
+    name: "8. Begeleiding en coaching",
+    questions: [
+      { text: "Welk beeld heeft het team bij effectieve studentbegeleiding en in hoeverre wordt dit gedeeld?", phases: ["Geen gedeelde visie.", "Belang wordt herkend.", "Eerste visiestappen.", "Visie wordt toegepast.", "Visie is structureel opgenomen."] },
+      { text: "Op welke manier stemmen docenten hun begeleidingsaanpak af op de individuele ontwikkeling van studenten?", phases: ["Docenten passen geen coaching toe.", "Bewustwording van vaardigheden.", "Eerste coachingtechnieken worden gebruikt.", "Coaching is vaste praktijk.", "Vastgelegd in aanpak en professionalisering."] },
+      { text: "Hoe werkt het team samen aan het versterken van coachingsvaardigheden en een gedeelde begeleidingsaanpak?", phases: ["Geen opleidings- of overlegmomenten.", "Verkenning van scholing.", "Starttrainingen worden gevolgd.", "Doorlopend teamleren aanwezig.", "Opgenomen in professionaliseringscyclus."] },
+      { text: "In hoeverre is de begeleiding van studenten structureel georganiseerd en geborgd in beleid en roosters?", phases: ["Geen afspraken of processen.", "Eerste afspraken worden verkend.", "Pilots met nieuwe werkwijzen.", "Afspraken worden breed uitgevoerd.", "Volledig geborgd in beleid en kwaliteitszorg."] },
+    ]
+  },
+  {
+    name: "9. Taalbewust onderwijs",
+    questions: [
+      { text: "In hoeverre is er binnen het team bewustzijn van de rol van taal bij het leren in het vakgebied?", phases: ["Geen aandacht voor taalontwikkeling.", "Team ziet belang.", "Eerste ideeën worden getest.", "Taalbewust onderwijs wordt toegepast.", "Afspraken zijn vastgelegd."] },
+      { text: "Op welke manier ondersteunen docenten studenten actief bij het ontwikkelen van vak- en studietaal?", phases: ["Geen taalgerichte aanpakken.", "Enkele docenten tonen interesse.", "Eerste taalsteun wordt toegepast.", "Taalgerichte didactiek is de norm.", "Opgenomen in curriculum en toetsing."] },
+      { text: "Hoe komen docenten tot gedeelde afspraken over taalbewust handelen in de opleiding?", phases: ["Geen gezamenlijke afspraken.", "Mogelijkheden worden besproken.", "Eerste gezamenlijke afspraken.", "Structurele teamafspraken worden toegepast.", "Afspraken zijn verankerd."] },
+      { text: "In hoeverre is taalbewust onderwijs zichtbaar in de opbouw van het curriculum en de toetsing?", phases: ["Geen kwaliteitszorg rond taalbewust onderwijs.", "Verkenning van borgingsmogelijkheden.", "Pilots met monitoring.", "Monitoring is structureel.", "Onderdeel van kwaliteitscyclus."] },
+    ]
+  },
+];
+
+const PHASE_NAMES = ["Nulfase", "Awareness", "Experimenteer", "Implementatie", "Borging"];
+const PHASE_COLORS = ["#CCCCCA","#F5D87A","#FFBA00","#B8C800","#7A8200"];
+
+// ===================== STATE =====================
+let currentThemeIdx = 0;
+let scores = []; // scores[themeIdx][questionIdx] = 0-4 or null
+let radarChart = null;
+
+function initScores() {
+  scores = THEMES.map(t => t.questions.map(() => null));
+}
+
+// ===================== WELCOME =====================
+function startScan() {
+  initScores();
+  currentThemeIdx = 0;
+  renderTabBar();
+  document.getElementById('theme-tabbar').classList.add('visible');
+  showIndividual();
+  updateProgress();
+}
+
+// ===================== THEME TAB BAR =====================
+function renderTabBar() {
+  const bar = document.getElementById('theme-tabbar');
+  bar.innerHTML = THEMES.map((t, ti) => {
+    const shortName = t.name.replace(/^\d+\. /, '');
+    const status = getThemeStatus(ti);
+    const isActive = ti === currentThemeIdx;
+    return `<span class="theme-tab ${isActive ? 'active' : ''}" onclick="jumpToTheme(${ti})">
+      ${t.name.split('.')[0]}. ${shortName.length > 14 ? shortName.slice(0,13)+'…' : shortName}
+      <span class="tab-dot ${status}"></span>
+    </span>`;
+  }).join('');
+}
+
+function getThemeStatus(ti) {
+  if (!scores[ti]) return '';
+  const all = scores[ti].every(s => s !== null);
+  const any = scores[ti].some(s => s !== null);
+  if (all) return 'done';
+  if (any) return 'partial';
+  return '';
+}
+
+function jumpToTheme(ti) {
+  currentThemeIdx = ti;
+  showIndividual();
+  renderTabBar();
+  updateProgress();
+}
+
+// ===================== INDIVIDUAL =====================
+function showIndividual() {
+  showScreen('screen-individual');
+  renderIndividual();
+}
+
+function renderIndividual() {
+  const theme = THEMES[currentThemeIdx];
+  document.getElementById('ind-page-indicator').textContent = `Thema ${currentThemeIdx+1} van ${THEMES.length}`;
+  document.getElementById('ind-theme-tag').textContent = `Thema ${currentThemeIdx+1}`;
+  document.getElementById('ind-theme-title').textContent = theme.name;
+
+  // Hide participant tabs (not needed in group-only mode)
+  document.getElementById('participant-tabs').style.display = 'none';
+
+  // Questions
+  const container = document.getElementById('questions-container');
+  container.innerHTML = theme.questions.map((q, qi) => {
+    const selected = scores[currentThemeIdx][qi];
+    return `
+    <div class="question-card">
+      <div class="question-text">${q.text}</div>
+      <div class="phase-options">
+        ${q.phases.map((desc, pi) => `
+          <button class="phase-btn ${selected===pi ? `selected-${pi}` : ''}"
+            onclick="setScore(${qi},${pi})">
+            <span class="phase-label">${pi} · ${PHASE_NAMES[pi]}</span>
+            <span class="phase-desc">${desc}</span>
+          </button>
+        `).join('')}
+      </div>
+    </div>`;
+  }).join('');
+
+  const isLast = currentThemeIdx === THEMES.length - 1;
+  document.getElementById('btn-next-theme').textContent = isLast ? 'Bekijk resultaten →' : 'Volgende thema →';
+
+  renderTabBar();
+}
+
+function setScore(questionIdx, phaseIdx) {
+  scores[currentThemeIdx][questionIdx] = phaseIdx;
+  renderIndividual();
+  updateProgress();
+}
+
+function prevTheme() {
+  if (currentThemeIdx > 0) {
+    currentThemeIdx--;
+    showIndividual();
+    renderTabBar();
+    updateProgress();
+  }
+}
+
+function nextThemeOrConsensus() {
+  if (currentThemeIdx < THEMES.length - 1) {
+    currentThemeIdx++;
+    showIndividual();
+  } else {
+    showResults();
+  }
+  renderTabBar();
+  updateProgress();
+}
+
+
+// ===================== RESULTS =====================
+function showResults() {
+  showScreen('screen-results');
+  buildResults();
+  updateProgress();
+  renderTabBar();
+}
+
+function buildResults() {
+  const themeScores = THEMES.map((t, ti) => {
+    const vals = scores[ti].filter(s => s !== null);
+    if (vals.length === 0) return 0;
+    return vals.reduce((a,b) => a+b, 0) / vals.length;
+  });
+
+  if (radarChart) radarChart.destroy();
+  const ctx = document.getElementById('radar-chart').getContext('2d');
+  radarChart = new Chart(ctx, {
+    type: 'radar',
+    data: {
+      labels: THEMES.map(t => t.name.replace(/^\d+\. /,'')),
+      datasets: [{
+        label: 'Score',
+        data: themeScores,
+        backgroundColor: 'rgba(158,167,0,0.12)',
+        borderColor: '#9EA700',
+        borderWidth: 2.5,
+        pointBackgroundColor: themeScores.map(s => {
+          if (s >= 3.5) return '#7A8200';
+          if (s >= 2.5) return '#B8C800';
+          if (s >= 1.5) return '#FFBA00';
+          if (s >= 0.5) return '#F5D87A';
+          return '#CCCCCA';
+        }),
+        pointRadius: 5,
+      }]
+    },
+    options: {
+      scales: { r: {
+        min: 0, max: 4,
+        ticks: { stepSize: 1, font: { family: 'Arial', size: 10 }, callback: v => PHASE_NAMES[v] || v },
+        pointLabels: { font: { family: 'Arial', size: 11 } },
+        grid: { color: '#e0dbd4' },
+      }},
+      plugins: { legend: { display: false } },
+    }
+  });
+
+  const sorted = themeScores.map((s,i) => ({name: THEMES[i].name, score: s, idx: i})).sort((a,b) => b.score - a.score);
+  const overview = document.getElementById('scores-overview');
+  overview.innerHTML = `<div class="results-grid">
+    <div class="result-card">
+      <h3>Scores per thema</h3>
+      ${sorted.map(t => {
+        const pct = (t.score / 4) * 100;
+        const col = t.score >= 3 ? '#7A8200' : t.score >= 2 ? '#B8C800' : t.score >= 1 ? '#FFBA00' : '#F5D87A';
+        return `<div class="result-theme-row">
+          <span class="result-theme-name">${t.name}</span>
+          <div class="result-bar-wrap"><div class="result-bar" style="width:${pct}%;background:${col}"></div></div>
+          <span class="result-score">${t.score.toFixed(1)}</span>
+        </div>`;
+      }).join('')}
+    </div>
+    <div class="result-card">
+      <h3>Gemiddelde score</h3>
+      <div style="text-align:center;padding:24px 0">
+        <div style="font-family:'Arial Black',Arial,sans-serif;font-size:3.2rem;font-weight:900;color:var(--ink)">${(themeScores.reduce((a,b)=>a+b,0)/themeScores.length).toFixed(1)}</div>
+        <div style="font-size:.85rem;color:var(--ink-light);margin-top:4px">van 4.0</div>
+        <div style="margin-top:16px;font-size:.9rem;color:var(--ink-light)">
+          ${(() => {
+            const avg = themeScores.reduce((a,b)=>a+b,0)/themeScores.length;
+            if (avg >= 3.5) return '🟢 De opleiding is grotendeels in de implementatie- of borgingsfase.';
+            if (avg >= 2.5) return '🟡 De opleiding experimenteert breed en werkt aan implementatie.';
+            if (avg >= 1.5) return '🟠 De opleiding is in een bewustwordingsfase met eerste experimenten.';
+            return '🔴 Er is nog veel ruimte voor ontwikkeling op de meeste thema\'s.';
+          })()}
+        </div>
+      </div>
+    </div>
+  </div>`;
+
+  const top2 = sorted.slice(0, 2);
+  const bottom2 = sorted.slice(-2).reverse();
+  const insights = document.getElementById('insights-section');
+  insights.innerHTML = `
+    <div class="strength-card">
+      <h3>✦ Voortbouwen op</h3>
+      ${top2.map(t => `<div class="insight-item"><strong>${t.name}</strong> — score ${t.score.toFixed(1)} · ${PHASE_NAMES[Math.round(t.score)]} — Dit thema is een sterk fundament voor verdere ontwikkeling.</div>`).join('')}
+    </div>
+    <div class="attention-card">
+      <h3>◆ Speciale aandacht voor</h3>
+      ${bottom2.map(t => `<div class="insight-item"><strong>${t.name}</strong> — score ${t.score.toFixed(1)} · ${PHASE_NAMES[Math.round(t.score)]} — Hier liggen kansen om als team een volgende stap te zetten.</div>`).join('')}
+    </div>`;
+
+  const details = document.getElementById('theme-details');
+  details.innerHTML = `<h3 style="font-family:'Arial Black',Arial,sans-serif;font-size:1rem;font-weight:900;text-transform:uppercase;letter-spacing:.04em;margin-bottom:16px;margin-top:8px;color:var(--hhs-grey)">Scores per vraag</h3>` +
+    THEMES.map((t, ti) => {
+      const avg = themeScores[ti];
+      const col = avg >= 3 ? '#7A8200' : avg >= 2 ? '#FFBA00' : '#CA433C';
+      return `
+      <div class="theme-detail">
+        <div class="theme-detail-header" onclick="toggleDetail(this)">
+          <h4>${t.name}</h4>
+          <span style="font-size:.85rem;font-weight:600;color:${col}">${avg.toFixed(1)} / 4.0 ▾</span>
+        </div>
+        <div class="theme-detail-body">
+          ${t.questions.map((q,qi) => {
+            const s = scores[ti][qi];
+            const bg = s !== null ? PHASE_COLORS[s] : '#e0e0e0';
+            const tc = s === 4 ? '#fff' : '#333';
+            return `<div class="q-score-row">
+              <span class="q-text">${q.text}</span>
+              <span class="q-phase-badge" style="background:${bg};color:${tc}">${s !== null ? s + ' · ' + PHASE_NAMES[s] : '—'}</span>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>`;
+    }).join('');
+}
+
+function toggleDetail(el) {
+  const body = el.nextElementSibling;
+  body.classList.toggle('open');
+}
+
+// ===================== PROGRESS =====================
+function updateProgress() {
+  let done = 0;
+  for (let ti = 0; ti < THEMES.length; ti++) {
+    if (scores[ti] && scores[ti].every(s => s !== null)) done++;
+  }
+  document.getElementById('progress-bar').style.width = `${(done / THEMES.length) * 100}%`;
+}
+
+// ===================== EXPORT =====================
+function exportPDF() {
+  window.print();
+}
+
+// ===================== HOME =====================
+function goHome() {
+  if (!confirm('Terug naar de beginpagina? De huidige voortgang gaat verloren.')) return;
+  document.getElementById('theme-tabbar').classList.remove('visible');
+  showScreen('screen-welcome');
+  document.getElementById('progress-bar').style.width = '0%';
+}
+
+// ===================== RESET =====================
+function resetScan() {
+  if (!confirm('Wil je de scan opnieuw beginnen? Alle scores worden gewist.')) return;
+  document.getElementById('theme-tabbar').classList.remove('visible');
+  showScreen('screen-welcome');
+  document.getElementById('progress-bar').style.width = '0%';
+}
+
+// ===================== UTILS =====================
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  // Show home button on all screens except welcome
+  const homeBtn = document.getElementById('btn-home');
+  if (id === 'screen-welcome') {
+    homeBtn.classList.remove('visible');
+  } else {
+    homeBtn.classList.add('visible');
+  }
+}
+</script>
+</body>
+</html>
